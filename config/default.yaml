@@ -1,0 +1,51 @@
+# capseq — single source of config truth (PLAN.md Phase 0).
+# Loaded + validated by src/capseq/config.py (pydantic). Never hard-code these
+# values elsewhere; read them from the Config object.
+
+seed: 1337
+
+# Prediction targets. T1=baltimore (primary), T2=host_domain. 'lifestyle' is
+# Stretch-only and intentionally excluded from the primary loop.
+targets: [baltimore, host_domain]
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  cache_dir: data/cache
+  reports_dir: reports
+
+split:
+  holdout_level: family        # hold out entire ICTV families as the novel-clade test
+  novel_test_frac: 0.20        # fraction of families reserved as novel-clade test
+  seen_test_frac: 0.10         # random seqs from training families
+  val_frac: 0.10               # validation carved from training pool
+  dedup_identity: 0.95         # drop near-dups above this MinHash-Jaccard proxy for ANI
+  min_family_size: 1           # families with fewer seqs than this are dropped pre-split
+
+features:
+  kmer_k: 6                    # k-mer size for baseline frequency vectors (VirFinder-style)
+  canonical: true              # collapse reverse-complement k-mers
+  minhash_num: 128             # MinHash sketch size for dedup / lookup baseline
+
+backbone:
+  name: dnabert2               # dnabert2 | nucleotide-transformer | hyenadna | fallback
+  hf_id: zhihan1996/DNABERT-2-117M
+  max_tokens: 512
+  pooling: mean                # mean | cls | max
+  freeze: true                 # Phase 4 probe = true; Phase 5 fine-tune = false
+
+train:
+  batch_size: 32
+  epochs: 30
+  lr: 3.0e-4                   # probe head; fine-tune uses finetune_lr
+  finetune_lr: 2.0e-5
+  weight_decay: 0.01
+  rc_augment: true             # reverse-complement augmentation
+  class_weighted: true         # class-weighted loss to blunt imbalance
+  early_stop_metric: novel_val_macro_f1
+  early_stop_patience: 5
+
+eval:
+  primary_metric: macro_f1     # imbalance-robust headline metric
+  ece_bins: 10                 # calibration (Expected Calibration Error) bins

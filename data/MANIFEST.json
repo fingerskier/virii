@@ -1,0 +1,25 @@
+{
+  "_comment": "Provenance for downloaded data (PLAN.md Phase 1). All other files under data/ are gitignored; this manifest is committed so a data version is reproducible. `capseq download` populates one entry per source with its url, local path, byte size, sha256 content hash, and UTC download timestamp. The placeholder entries below document the expected shape and the default sources.",
+  "_status": "placeholder — run `capseq download` to populate with real hashes",
+  "ictv_vmr": {
+    "url": "https://ictv.global/vmr  (download the current Master Species List .xlsx and pass via --vmr-url)",
+    "path": "data/raw/vmr.xlsx",
+    "bytes": null,
+    "sha256": null,
+    "downloaded_utc": null
+  },
+  "virushostdb": {
+    "url": "https://www.genome.jp/ftp/db/virushostdb/virushostdb.tsv",
+    "path": "data/raw/virushostdb.tsv",
+    "bytes": null,
+    "sha256": null,
+    "downloaded_utc": null
+  },
+  "refseq_viral": {
+    "url": "https://ftp.ncbi.nlm.nih.gov/refseq/release/viral/  (viral.*.genomic.fna.gz shards)",
+    "path": "data/raw/fasta/",
+    "bytes": null,
+    "sha256": null,
+    "downloaded_utc": null
+  }
+}
